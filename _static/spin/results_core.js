@@ -121,13 +121,13 @@ ${DEMO ? `<p><b>[DEMO — these numbers come from simulated players, not real pa
 <p>This experiment tests the main result of Herstein and Milnor (1953): if preferences over mixtures (lotteries) satisfy three axioms — a complete and transitive ordering (Axiom 1), continuity in probabilities (Axiom 2), and the 50–50 mixture axiom (Axiom 3: if a ~ a′, then ½a + ½b ~ ½a′ + ½b) — then they can be represented by a linear ("measurable") utility function. We focus on Axiom 3 and on the prediction that a single utility number explains all of a person's choices.</p>
 
 <h3>2. Design</h3>
-<p>${subs.length} player${subs.length === 1 ? "" : "s"} chose between pairs of prize wheels over 76 rounds. The prizes were a ${esc(majTop.toLowerCase())}, a ${esc(majMid.toLowerCase())} and nothing. Each player first stated which of the two prizes they preferred; that prize became their <b>top prize</b> and the other their <b>middle prize</b>${swapped ? ` (${swapped} of ${subs.length} players preferred the ${esc(majMid.toLowerCase())}, so results are reported by role: top prize, middle prize, nothing)` : ""}. In the <b>plain</b> rounds, players chose between the ${mid} for sure and a wheel giving the ${top} with probability 20%, 30%, …, 90% or 95% (otherwise nothing). Each plain round also appeared in three <b>mixed</b> versions, in which both wheels were combined 50–50 with the same extra prize (nothing, the ${mid}, or the ${top}). Each of the 36 rounds was shown twice with sides swapped, plus four rounds with a clearly better option as sanity checks. Players were not told which rounds were related.</p>
+<p>${subs.length} player${subs.length === 1 ? "" : "s"} chose between pairs of prize wheels over 94 rounds. The prizes were a ${esc(majTop.toLowerCase())}, a ${esc(majMid.toLowerCase())} and nothing. Each player first stated which of the two prizes they preferred; that prize became their <b>top prize</b> and the other their <b>middle prize</b>${swapped ? ` (${swapped} of ${subs.length} players preferred the ${esc(majMid.toLowerCase())}, so results are reported by role: top prize, middle prize, nothing)` : ""}. In the <b>plain</b> rounds, players chose between the ${mid} for sure and a wheel giving the ${top} with probability 10%, 20%, …, 90% (otherwise nothing). Each plain round also appeared in three <b>mixed</b> versions, in which both wheels were combined 50–50 with the same extra prize (nothing, the ${mid}, or the ${top}). Each of the 36 rounds was shown twice with sides swapped, the plain and “+ nothing” rounds a third time, plus four rounds with a clearly better option as sanity checks. Players were not told which rounds were related.</p>
 
 <h3>3. What linear utility predicts</h3>
 <p>Set u(nothing) = 0 and u(${top}) = 1. By Theorem 1 of the paper (and its uniqueness in Theorem 6), each player has a probability μ at which they are indifferent between the sure ${mid} and a μ chance of the ${top}; following the paper's construction, u(${mid}) = μ. Because each mixed round is ½·(plain option) + ½·(the same extra prize), linear utility predicts that <b>the switch point is the same in all four types of round</b>. At the switch point the player is indifferent, so Axiom 3 directly predicts that this indifference point does not move.</p>
 
 <h3>4. Results</h3>
-<p><b>Utility of the ${mid} (chart 1).</b> ${us.length ? `Among the ${us.length} player${us.length === 1 ? "" : "s"} with a measurable switch point, the median utility of the ${mid} was ${Math.round(SOS.median(us))}% — the ${mid} was worth about a ${Math.round(SOS.median(us))}% chance of the ${top}. Values ranged from ${Math.round(us[0])}% to ${Math.round(us[us.length - 1])}% (middle half between ${Math.round(q(0.25))}% and ${Math.round(q(0.75))}%), showing that utility is personal rather than a fixed price.` : "No player had a measurable switch point."}${censoredSafe || censoredRisky ? ` ${censoredSafe ? censoredSafe + " player(s) always kept the sure " + mid : ""}${censoredSafe && censoredRisky ? " and " : ""}${censoredRisky ? censoredRisky + " player(s) almost always spun" : ""}, so their switch point lies outside the 20–95% range tested.` : ""}</p>
+<p><b>Utility of the ${mid} (chart 1).</b> ${us.length ? `Among the ${us.length} player${us.length === 1 ? "" : "s"} with a measurable switch point, the median utility of the ${mid} was ${Math.round(SOS.median(us))}% — the ${mid} was worth about a ${Math.round(SOS.median(us))}% chance of the ${top}. Values ranged from ${Math.round(us[0])}% to ${Math.round(us[us.length - 1])}% (middle half between ${Math.round(q(0.25))}% and ${Math.round(q(0.75))}%), showing that utility is personal rather than a fixed price.` : "No player had a measurable switch point."}${censoredSafe || censoredRisky ? ` ${censoredSafe ? censoredSafe + " player(s) always kept the sure " + mid : ""}${censoredSafe && censoredRisky ? " and " : ""}${censoredRisky ? censoredRisky + " player(s) almost always spun" : ""}, so their switch point lies outside the 10–90% range tested.` : ""}</p>
 <p><b>Main test: Axiom 3 (chart 2).</b> ${sentence("nothing")}</p>
 <p>${sentence("middle")}</p>
 <p>${sentence("top")}</p>
@@ -138,7 +138,7 @@ ${(() => {
   return `<p><b>Which way answers changed (chart 3).</b> Comparing every plain question with its mixed twin: ${parts.join("; ")}. As a noise baseline, players changed ${bc ? Math.round(100 * bc / base.n) : 0}% of their answers when the identical plain question was repeated. Changes that go mostly one way, rather than both ways like noise, indicate a systematic effect of the added prize.</p>`;
 })()}
 ${TYPES && TYPES.n ? `<p><b>How many players fit (chart 6).</b> Of the ${TYPES.n} players with a measurable switch point, ${TYPES.fits} fit linear utility (no switch point moved by more than 10 points, one full step of the grid), ${TYPES.certainty} showed a certainty-effect pattern, and ${TYPES.other} moved in mixed directions. Averages can hide this variety: linear utility describes some players well and others poorly.</p>` : ""}
-<p><b>How well one number fits (chart 9).</b> On average, a single switch point per player explained ${pct(f1)} of their 72 main choices. Players gave the same answer to an identical repeated round ${pct(fC)} of the time. When the two answers differ, any model can match at most one of them, so the most any model could explain is ${pct((1 + fC) / 2)}. ${f1 >= (1 + fC) / 2 - 0.05 ? "One number per player comes close to this maximum, so a single linear utility describes most choices well." : "One number per player falls clearly short of this maximum, which suggests the extra prize genuinely changed some choices."}</p>
+<p><b>How well one number fits (chart 9).</b> On average, a single switch point per player explained ${pct(f1)} of their 90 main choices. Players gave the same answer to an identical repeated round ${pct(fC)} of the time. When the two answers differ, any model can match at most one of them, so the most any model could explain is ${pct((1 + fC) / 2)}. ${f1 >= (1 + fC) / 2 - 0.05 ? "One number per player comes close to this maximum, so a single linear utility describes most choices well." : "One number per player falls clearly short of this maximum, which suggests the extra prize genuinely changed some choices."}</p>
 <p><b>Sanity checks (chart 10).</b> Players chose the clearly better wheel in ${pct(checkRate)} of the check rounds (Theorem 4: a higher chance of the better prize is better; Theorem 3: a mixture lies strictly between its components).</p>
 
 <h3>5. Interpretation</h3>
@@ -213,7 +213,7 @@ function chartUtil(usable, excluded) {
   s += `<text x="${(L + W) / 2}" y="${H - 8}" text-anchor="middle" font-size="13" fill="var(--text-secondary)">value of the ${esc(NAMES.midShort)} = chance of the ${esc(NAMES.topShort)} at which the player switched to spinning</text>`;
   s += `<text x="${L - 8}" y="${H - B - 4}" text-anchor="end" font-size="11" fill="var(--text-secondary)"></text><text transform="translate(12,${(T + H - B) / 2}) rotate(-90)" text-anchor="middle" font-size="12" fill="var(--text-secondary)">players</text>`;
   $("chartUtil").innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${s}</svg>` +
-    (excluded ? `<p class="muted" style="font-size:13px;margin:4px 0 0">${excluded} player(s) never switched in the plain rounds (value below 20% or above 95%) and are not shown.</p>` : "");
+    (excluded ? `<p class="muted" style="font-size:13px;margin:4px 0 0">${excluded} player(s) never switched in the plain rounds (value below 10% or above 90%) and are not shown.</p>` : "");
   bindTips($("chartUtil"));
 }
 
@@ -232,9 +232,9 @@ function chartMain(usable) {
     }
   }
   const W = 1000, rowH = 92, T = 34, B = 48, L = 330, R = 210, H = T + rowH * 4 + B;
-  const xs = (v) => L + ((W - L - R) * (v - 15)) / (100 - 15);
+  const xs = (v) => L + ((W - L - R) * (v - 0)) / (100 - 0);
   let s = "";
-  for (const t of [20, 30, 40, 50, 60, 70, 80, 90]) s += `<line x1="${xs(t)}" x2="${xs(t)}" y1="${T}" y2="${H - B}" stroke="var(--grid)"/><text x="${xs(t)}" y="${H - B + 18}" text-anchor="middle" font-size="12" fill="var(--text-secondary)">${t}%</text>`;
+  for (const t of [10, 20, 30, 40, 50, 60, 70, 80, 90]) s += `<line x1="${xs(t)}" x2="${xs(t)}" y1="${T}" y2="${H - B}" stroke="var(--grid)"/><text x="${xs(t)}" y="${H - B + 18}" text-anchor="middle" font-size="12" fill="var(--text-secondary)">${t}%</text>`;
   s += `<text x="${(L + W - R) / 2}" y="${H - 10}" text-anchor="middle" font-size="13" fill="var(--text-secondary)">switch point: chance of the ${esc(NAMES.topShort)} at which players start to spin</text>`;
   const ref = st.plain.m;
   if (isFinite(ref)) {
@@ -250,7 +250,7 @@ function chartMain(usable) {
     s += `<text x="134" y="${y + 10}" font-size="11" fill="var(--text-secondary)">${esc(wheelText(safe))}</text><text x="134" y="${y + 26}" font-size="11" fill="var(--text-secondary)">vs ${esc(wheelText(risky))}</text>`;
     const col = c === "plain" ? "#191919" : MIXED_COL;
     const d = st[c];
-    if (isFinite(d.lo)) s += `<line x1="${xs(Math.max(15, d.lo))}" x2="${xs(Math.min(100, d.hi))}" y1="${y}" y2="${y}" stroke="${col}" stroke-width="2.5" stroke-linecap="round"/>`;
+    if (isFinite(d.lo)) s += `<line x1="${xs(Math.max(0, d.lo))}" x2="${xs(Math.min(100, d.hi))}" y1="${y}" y2="${y}" stroke="${col}" stroke-width="2.5" stroke-linecap="round"/>`;
     if (isFinite(d.m)) {
       s += `<circle cx="${xs(d.m)}" cy="${y}" r="9" fill="${col}" stroke="#fff" stroke-width="2" data-tip="${esc(`<b>${titles[c]}</b><br>average switch point ${d.m.toFixed(1)}%${isFinite(d.lo) ? `<br>95% interval ${d.lo.toFixed(1)}–${d.hi.toFixed(1)}%` : ""}<br>${d.n} player${d.n === 1 ? "" : "s"}`)}"/>`;
       s += `<text x="${xs(d.m)}" y="${y - 15}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--text-primary)">${Math.round(d.m)}%</text>`;
@@ -276,12 +276,12 @@ function chartDetail(curves) {
   let s = "";
   panels.forEach(([c, title], pi) => {
     const ox = pi * PW;
-    const xs = (k) => ox + L + ((PW - L - R) * (k - 20)) / 75;
+    const xs = (k) => ox + L + ((PW - L - R) * (k - 10)) / 80;
     const ys = (p) => T + ((H - T - B) * (100 - p)) / 100;
     s += `<text x="${ox + L}" y="18" font-size="14" font-weight="700" fill="var(--text-primary)">${esc(title)}</text>`;
     for (const t of [0, 50, 100]) s += `<line x1="${ox + L}" x2="${ox + PW - R}" y1="${ys(t)}" y2="${ys(t)}" stroke="${t === 50 ? "var(--axis)" : "var(--grid)"}" ${t === 50 ? 'stroke-dasharray="4 4"' : ""}/><text x="${ox + L - 6}" y="${ys(t) + 4}" text-anchor="end" font-size="11" fill="var(--text-secondary)">${t}%</text>`;
     if (pi === 0) s += `<text x="${ox + PW - R}" y="${ys(50) - 5}" text-anchor="end" font-size="10" fill="var(--text-secondary)">torn</text>`;
-    for (const k of [20, 40, 60, 80, 95]) s += `<text x="${xs(k)}" y="${H - B + 16}" text-anchor="middle" font-size="11" fill="var(--text-secondary)">${k}%</text>`;
+    for (const k of [10, 30, 50, 70, 90]) s += `<text x="${xs(k)}" y="${H - B + 16}" text-anchor="middle" font-size="11" fill="var(--text-secondary)">${k}%</text>`;
     for (const [key, col, dash, w] of [["plain", "#8a8a8a", 'stroke-dasharray="6 4"', 2], [c, MIXED_COL, "", 2.5]]) {
       const pts = curves[key].filter((p) => p.pct != null);
       s += `<path d="${pts.map((p, i) => (i ? "L" : "M") + xs(p.k).toFixed(1) + "," + ys(p.pct).toFixed(1)).join(" ")}" fill="none" stroke="${col}" stroke-width="${w}" ${dash} stroke-linejoin="round"/>`;
@@ -311,7 +311,7 @@ function hbars(id, rows, color) {
 }
 function chartFit(all) {
   hbars("chartFit", [
-    ["Explained by one number per player", SOS.mean(all.map((a) => a.oneNumberFit)), "Best single switch point across all 72 choices", MIXED_COL],
+    ["Explained by one number per player", SOS.mean(all.map((a) => a.oneNumberFit)), "Best single switch point across all 90 main choices", MIXED_COL],
     ["Most any model could explain", SOS.mean(all.map((a) => (1 + a.consistency) / 2)), "Players gave the same answer to a repeated round " + fmtPct(SOS.mean(all.map((a) => a.consistency))) + " of the time. When the two answers differ, any model can match only one of them, so this is the maximum.", "#8a8a8a"],
   ]);
 }
@@ -361,7 +361,7 @@ function scorecard(subs, all, usable) {
   const rows = [
     ["Mixture set", "Every wheel is a mixture of prizes; each mixed round is ½·(plain wheel) + ½·(extra prize)", "—", verdict("info", "Built into the design")],
     ["Axiom 1: complete, transitive ranking", "Every round forced a choice", "—", verdict("neutral", "Assumed, not tested")],
-    ["Axiom 2: continuity (switch point exists)", "Looked for each player's switch point as the chance of the top prize rose", `${usable.length} of ${all.length} players switched within 20–95%`, verdict("info", "Illustrated (finite data can't test it)")],
+    ["Axiom 2: continuity (switch point exists)", "Looked for each player's switch point as the chance of the top prize rose", `${usable.length} of ${all.length} players switched within 10–90%`, verdict("info", "Illustrated (finite data can't test it)")],
     ["Theorems 1, 6, 7: switch point = utility", "Switch point in plain rounds = utility of the middle prize (nothing = 0, top = 1)", us.length ? `median ${Math.round(SOS.median(us))}%, range ${Math.round(Math.min(...us))}–${Math.round(Math.max(...us))}%` : "—", verdict("info", "Measured for each player")],
   ];
   for (const c of ["nothing", "middle", "top"]) {
@@ -371,7 +371,7 @@ function scorecard(subs, all, usable) {
     rows.push([`Axiom 3: + ${ctxLabel[c].replace("the ", "")} in both`, `Same 50–50 mix added to both wheels; does the switch point move?`, res, v]);
   }
   rows.push(["Theorems 3 & 4 (sanity checks)", "4 rounds with one clearly better wheel", `${fmtPct(checks)} chose the better wheel`, checks >= 0.9 ? verdict("good", "Supported") : verdict("bad", "Often missed")]);
-  rows.push(["Theorem 8: one linear utility per person", "Best single switch point used to explain all 72 choices", `${fmtPct(f1)} explained (most possible ${fmtPct(fMax)})`, !all.length ? "—" : f1 >= fMax - 0.05 ? verdict("good", "Close to the maximum") : verdict("bad", "Falls short")]);
+  rows.push(["Theorem 8: one linear utility per person", "Best single switch point used to explain all 90 main choices", `${fmtPct(f1)} explained (most possible ${fmtPct(fMax)})`, !all.length ? "—" : f1 >= fMax - 0.05 ? verdict("good", "Close to the maximum") : verdict("bad", "Falls short")]);
   $("scorecard").innerHTML = `<table class="score"><thead><tr><th>Part of the theory</th><th>Result</th><th>Verdict</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(r[2])}</td><td>${r[3]}</td></tr>`).join("")}</tbody></table>`;
 }
 
@@ -658,7 +658,7 @@ function chartPredict(subs, all) {
       if (ts.length) acc[c].push(ts.filter((t) => (t.k > sw) === t.choseRisky).length / ts.length);
     }
     const b1 = SOS.fitSwitch(main.filter((t) => t.context === "plain" && t.block === 1).map((t) => ({ k: t.k, choseRisky: t.choseRisky })));
-    const b2 = main.filter((t) => t.context === "plain" && t.block === 2);
+    const b2 = main.filter((t) => t.context === "plain" && t.block !== 1);
     if (b2.length) acc.base.push(b2.filter((t) => (t.k > b1.switchPct) === t.choseRisky).length / b2.length);
   });
   const m = (x) => SOS.mean(x);

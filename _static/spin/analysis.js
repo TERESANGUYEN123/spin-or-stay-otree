@@ -9,11 +9,10 @@ const SOS = (() => {
     middle: "+ Middle prize mixed in",
     top: "+ Top prize mixed in",
   };
-  // k: top-prize chance (%) in the plain risky wheel. 95% is included so players who value the middle prize
-  // highly still have a switch point; 10% was dropped (almost nobody switches that low).
-  const LEVELS = [20, 30, 40, 50, 60, 70, 80, 90, 95];
+  // k: top-prize chance (%) in the plain risky wheel, 10% to 90% in steps of 10.
+  const LEVELS = [10, 20, 30, 40, 50, 60, 70, 80, 90];
   // Cut points between levels; a switch point is reported as one of these.
-  const CUTS = [15, ...LEVELS.slice(0, -1).map((x, i) => (x + LEVELS[i + 1]) / 2), 97.5];
+  const CUTS = [5, ...LEVELS.slice(0, -1).map((x, i) => (x + LEVELS[i + 1]) / 2), 95];
 
   // The plain pair is: SAFE = middle prize for sure, RISKY = k% top prize, rest nothing.
   // Every other context is a 50-50 mixture of the plain pair with the same extra prize
@@ -44,7 +43,7 @@ const SOS = (() => {
     return a;
   }
 
-  // Build the 76-round sequence (one continuous run): block 1 = 36 main + 2 checks, block 2 = same 36 with sides swapped + 2 checks.
+  // Build the 94-round sequence (one continuous run): block 1 = 36 main + 2 checks, block 2 = same 36 with sides swapped + 2 checks.
   function buildTrials(rnd = Math.random) {
     const main = [];
     for (const c of CONTEXTS) for (const k of LEVELS) main.push({ context: c, k, riskySide1: rnd() < 0.5 ? "left" : "right" });
@@ -63,7 +62,9 @@ const SOS = (() => {
     };
     const b1 = shuffle([...main.map((m) => mk(m, 1)), mkCheck(CHECKS[0], 1), mkCheck(CHECKS[1], 1)], rnd);
     const b2 = shuffle([...main.map((m) => mk(m, 2)), mkCheck(CHECKS[2], 2), mkCheck(CHECKS[3], 2)], rnd);
-    return [...b1, ...b2].map((t, i) => ({ ...t, trialNumber: i + 1 }));
+    // Third block: plain and "+ nothing" again, sides re-randomised (94 rounds in total)
+    const b3 = shuffle(main.filter((m) => m.context === "plain" || m.context === "nothing").map((m) => ({ ...mk({ ...m, riskySide1: rnd() < 0.5 ? "left" : "right" }, 1), block: 3 })), rnd);
+    return [...b1, ...b2, ...b3].map((t, i) => ({ ...t, trialNumber: i + 1 }));
   }
 
   // ---------- analysis ----------

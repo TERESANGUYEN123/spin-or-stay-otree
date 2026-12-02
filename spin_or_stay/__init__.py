@@ -15,8 +15,9 @@ class C(BaseConstants):
     NAME_IN_URL = 'spin'
     PLAYERS_PER_GROUP = None
     NUM_ROUNDS = 1
-    LEVELS = [20, 30, 40, 50, 60, 70, 80, 90, 95]  # top-prize chance (%) in the plain risky wheel
+    LEVELS = [10, 20, 30, 40, 50, 60, 70, 80, 90]  # top-prize chance (%) in the plain risky wheel
     CONTEXTS = ['plain', 'nothing', 'middle', 'top']
+    THIRD_BLOCK = ['plain', 'nothing']  # versions asked a third time
     PRIZES = {
         'trip': {'name': 'Weekend trip away', 'icon': '✈️'},
         'dinner': {'name': 'Fancy dinner', 'icon': '🍽️'},
@@ -92,9 +93,17 @@ def build_trials(rng):
 
     b1 = [mk(m, 1) for m in main] + [mk_check(C.CHECKS[0], 1), mk_check(C.CHECKS[1], 1)]
     b2 = [mk(m, 2) for m in main] + [mk_check(C.CHECKS[2], 2), mk_check(C.CHECKS[3], 2)]
+    # Third block: plain and "+ nothing" again (the baseline and the classic certainty-effect test),
+    # sides re-randomised. Total = 38 + 38 + 18 = 94 rounds.
+    b3 = []
+    for m in main:
+        if m['context'] in C.THIRD_BLOCK:
+            b3.append(mk(dict(m, risky_side1=rng.choice(['left', 'right'])), 1))
+            b3[-1]['block'] = 3
     rng.shuffle(b1)
     rng.shuffle(b2)
-    trials = b1 + b2
+    rng.shuffle(b3)
+    trials = b1 + b2 + b3
     for i, t in enumerate(trials):
         t['trialNumber'] = i + 1
     return trials
@@ -225,7 +234,7 @@ def custom_export(players):
 # ---------------- results (session "Report" tab in the admin) ----------------
 def vars_for_admin_report(subsession: Subsession):
     players = subsession.get_players()
-    total = len(json.loads(players[0].design_json)) if players else 76
+    total = len(json.loads(players[0].design_json)) if players else 94
     finished = [p for p in players if p.n_done >= total]
     return dict(
         data_json=json.dumps([payload(p) for p in finished]),
