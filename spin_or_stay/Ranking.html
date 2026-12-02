@@ -1,0 +1,12 @@
+{{ block styles }}{{ include_sibling 'style.html' }}{{ endblock }}
+{{ block content }}
+<h2>Warm-up: which would you rather have?</h2>
+<p class="lead">Click one.</p>
+<div class="prize-row">
+  {{ for c in cards }}
+  <button type="submit" name="ranking_choice" value="{{ c.key }}" class="prize-card">
+    <div class="icon">{{ c.icon }}</div><div class="name">{{ c.name }}</div>
+  </button>
+  {{ endfor }}
+</div>
+{{ endblock }}

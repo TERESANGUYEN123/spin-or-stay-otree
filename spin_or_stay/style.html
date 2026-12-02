@@ -1,0 +1,113 @@
+<style>
+
+  :root {
+    --bg: #1d1747;
+    --bg2: #2b2268;
+    --card: #ffffff;
+    --ink: #1a1a2e;
+    --muted: #6b6b80;
+    --gold: #ffc53d;
+    --top: #257de0;     /* top prize */
+    --mid: #f47230;     /* middle prize */
+    --none: #d9d9e0;    /* nothing */
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", Roboto, sans-serif;
+    background: radial-gradient(ellipse at top, var(--bg2), var(--bg) 70%);
+    color: #fff;
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .wrap { width: 100%; max-width: 900px; padding: 20px 16px 40px; flex: 1; display: flex; flex-direction: column; }
+  h1 { font-size: clamp(34px, 7vw, 56px); margin: 10px 0 4px; letter-spacing: 0.5px; text-align: center; }
+  h1 .spin { color: var(--gold); }
+  h2 { font-size: clamp(22px, 4.5vw, 30px); margin: 6px 0 10px; text-align: center; }
+  p.lead { font-size: 18px; line-height: 1.55; color: #e6e3ff; text-align: center; max-width: 640px; margin: 8px auto; }
+  .panel { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 18px; padding: 22px; margin: 16px auto; max-width: 640px; width: 100%; }
+  .btn {
+    display: inline-block; border: 0; cursor: pointer; font: inherit; font-weight: 700; font-size: 19px;
+    padding: 14px 34px; border-radius: 999px; background: var(--gold); color: #2a1e00;
+    box-shadow: 0 6px 0 #c48f00; transition: transform .08s, box-shadow .08s;
+  }
+  .btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #c48f00; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .center { text-align: center; }
+  input[type=text] { font: inherit; font-size: 18px; padding: 12px 16px; border-radius: 12px; border: 0; width: 100%; max-width: 320px; }
+  .hidden { display: none !important; }
+  .howto h3 { margin: 0 0 8px; color: var(--gold); font-size: 20px; }
+  .howto ol { margin: 0 0 10px; padding-left: 22px; }
+  .howto li { font-size: 17px; line-height: 1.5; color: #e6e3ff; margin-bottom: 8px; }
+  .small { font-size: 14px; color: #c9c4f0; }
+
+  /* prize cards (ranking) */
+  .prize-row { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin: 18px 0; }
+  .prize-card {
+    background: var(--card); color: var(--ink); border-radius: 18px; padding: 22px 26px; width: 240px; cursor: pointer;
+    border: 4px solid transparent; text-align: center; transition: transform .1s, border-color .1s;
+  }
+  .prize-card:hover { transform: translateY(-3px); border-color: var(--gold); }
+  .prize-card .icon { font-size: 54px; }
+  .prize-card .name { font-weight: 700; font-size: 20px; margin-top: 8px; }
+
+  /* game */
+  .topbar { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+  .topbar .label { font-weight: 700; color: var(--gold); white-space: nowrap; }
+  .progress { flex: 1; height: 10px; background: rgba(255,255,255,0.15); border-radius: 99px; overflow: hidden; }
+  .progress > div { height: 100%; background: var(--gold); width: 0%; transition: width .2s; }
+  .question { text-align: center; font-size: 22px; font-weight: 700; margin: 10px 0 14px; }
+  .duel { display: flex; gap: 18px; justify-content: center; align-items: stretch; flex-wrap: nowrap; }
+  .choice {
+    flex: 1 1 0; max-width: 380px; background: var(--card); color: var(--ink); border-radius: 22px; padding: 18px 16px 14px;
+    cursor: pointer; border: 5px solid transparent; transition: transform .1s, border-color .1s; text-align: center; user-select: none;
+  }
+  .choice:hover { border-color: var(--gold); transform: translateY(-3px); }
+  .choice.picked { border-color: var(--gold); transform: scale(1.03); }
+  .choice svg { width: 100%; max-width: 260px; height: auto; display: block; margin: 0 auto; }
+  .vs { align-self: center; font-weight: 900; font-size: 26px; color: var(--gold); }
+  .legend { margin-top: 12px; display: inline-flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+  .legend .item { display: flex; align-items: center; gap: 10px; font-size: 18px; }
+  .legend .sw { width: 18px; height: 18px; border-radius: 5px; flex: none; }
+  .legend .pct { font-weight: 800; font-size: 24px; min-width: 66px; text-align: right; color: var(--ink); }
+  .legend .nm { color: var(--ink); white-space: nowrap; }
+  .choice { min-width: 0; }
+  .legend .sure { font-size: 13px; font-weight: 700; color: #fff; background: #1a7f37; border-radius: 99px; padding: 2px 9px; }
+  #legendKey .pct, #legendKey .sure { display: none; }
+  #legendKey .nm { color: #fff; }
+  .keys { text-align: center; margin-top: 14px; }
+  .sos-fade { animation: sosfade .25s ease; }
+  @keyframes sosfade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  /* personal results */
+  .big-number { font-size: clamp(30px, 6vw, 46px); font-weight: 800; color: var(--gold); text-align: center; margin: 6px 0; }
+  .stat-row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin: 14px 0; }
+  .stat { background: rgba(255,255,255,0.08); border-radius: 14px; padding: 12px 16px; min-width: 170px; text-align: center; }
+  .stat .v { font-size: 26px; font-weight: 800; }
+  .stat .l { font-size: 13px; color: #c9c4f0; }
+  .dotplot text { fill: #e6e3ff; font-size: 12px; }
+
+  @media (max-width: 560px) {
+    .duel { gap: 8px; }
+    .choice { padding: 10px 6px; border-width: 4px; }
+    .legend .item { font-size: 13px; gap: 6px; }
+    .legend .pct { font-size: 18px; min-width: 44px; }
+    .legend .sw { width: 12px; height: 12px; }
+    .legend .sure { font-size: 10px; padding: 1px 6px; }
+    .choice .nmtext, .choice .sure { display: none; }
+    .legend .nm { font-size: 20px; }
+    .legend .pct { font-size: 22px; min-width: 52px; }
+    .vs { font-size: 16px; }
+    .question { font-size: 18px; }
+  }
+
+  /* oTree page overrides */
+  .otree-body { max-width: 960px !important; padding-top: 10px; }
+  #_otree-title { display: none; }
+  .otree-content { margin-top: 0; }
+  .powered-by-otree { color: rgba(255,255,255,.35); text-align: center; font-size: 11px; margin-top: 30px; }
+  .powered-by-otree a { color: rgba(255,255,255,.5); }
+  .otree-form-errors { max-width: 640px; margin: 10px auto; }
+  button.prize-card { font: inherit; }
+
+</style>

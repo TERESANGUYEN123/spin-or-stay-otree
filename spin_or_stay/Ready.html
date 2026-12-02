@@ -1,0 +1,14 @@
+{{ block styles }}{{ include_sibling 'style.html' }}{{ endblock }}
+{{ block content }}
+<h2>Ready?</h2>
+<div class="panel center">
+  <p class="lead">Your prize colours:</p>
+  <div class="legend" style="margin:6px 0 14px">
+    <div class="item"><span class="sw" style="background:var(--top)"></span><span class="nm" style="color:#fff">{{ top.icon }} {{ top.name }}</span></div>
+    <div class="item"><span class="sw" style="background:var(--mid)"></span><span class="nm" style="color:#fff">{{ mid.icon }} {{ mid.name }}</span></div>
+    <div class="item"><span class="sw" style="background:var(--none)"></span><span class="nm" style="color:#fff">✖️ Nothing</span></div>
+  </div>
+  <p class="small">Click a wheel, or press <b>←</b> for the left wheel and <b>→</b> for the right.</p>
+</div>
+<div class="center"><button class="btn">Start the show</button></div>
+{{ endblock }}

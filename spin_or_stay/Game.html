@@ -1,0 +1,20 @@
+{{ block styles }}{{ include_sibling 'style.html' }}{{ endblock }}
+{{ block content }}
+<section id="s-game">
+  <div class="topbar">
+    <div class="label" id="roundLabel">Round 1</div>
+    <div class="progress"><div id="bar"></div></div>
+  </div>
+  <div class="question">Which wheel would you rather spin?</div>
+  <div class="duel" id="duel">
+    <div class="choice" id="cLeft"></div>
+    <div class="vs">or</div>
+    <div class="choice" id="cRight"></div>
+  </div>
+  <div class="keys small">← left wheel &nbsp;·&nbsp; right wheel →</div>
+</section>
+<section id="s-saving" class="hidden">
+  <h2 style="margin-top:60px">Saving your answers…</h2>
+</section>
+{{ endblock }}
+{{ block scripts }}<script src="{{ static 'spin/game.js' }}"></script>{{ endblock }}
