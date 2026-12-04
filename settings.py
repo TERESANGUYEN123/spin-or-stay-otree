@@ -3,7 +3,7 @@ from os import environ
 SESSION_CONFIGS = [
     dict(
         name='spin_or_stay',
-        display_name='Spin or Stay (linear utility / Herstein-Milnor Axiom 3)',
+        display_name='Spin or Stay (adaptive: mixing at every alpha)',
         app_sequence=['spin_or_stay'],
         num_demo_participants=1,
     ),

@@ -1,30 +1,34 @@
-# Spin or Stay (oTree) — linear utility / Herstein–Milnor Axiom 3
+# Spin or Stay (oTree): adaptive test of linear utility (Herstein–Milnor)
+
+Prizes: 📺 65" 4K TV (top), 🎧 AirPods Pro (middle), ✖️ nothing.
+Each player answers 100 two-wheel questions (~12–15 minutes).
+
+## Design (adaptive)
+1. **Find the switch point**: two interleaved staircases on the plain question
+   (AirPods for sure vs k% TV, k = 10…90%), then 2 confirm questions.
+2. **Test every mixture**: 27 mixed versions (α = 10…90% of the plain wheel kept,
+   mixed with nothing / AirPods / TV), each asked just below and just above the
+   player's switch point = 54 questions.
+3. **Zoom in**: where a choice flips, the next chance in the same direction is asked
+   (max 2 per version, max 15 in total).
+4. **Repeats** (noise baseline) and **4 sanity checks** fill the rest to 100.
+Stages 2–4 are shuffled together.
 
 ## What's in here
-- `spin_or_stay/` — the oTree app: pages (Welcome, Ranking, Ready, Game, Thanks), trial design, data export, results report
-- `_static/spin/` — game script, analysis code, results charts
-- `settings.py` — session config and the class room (`econ_class`)
+- `spin_or_stay/__init__.py`: the adaptive engine, pages, data export, results data and demo players
+- `spin_or_stay/*.html`: pages and the results report
+- `_static/spin/game.js`: the wheel game; `_static/spin/results.js`: results charts
+- `settings.py`: session config and the class room (`econ_class`)
 
-## Deploy on Heroku (dashboard + GitHub)
-1. Upload everything in this folder to a GitHub repository.
-2. Heroku: create a new app → **Deploy** → GitHub → connect the repository.
-3. **Settings → Config Vars**:
-   - `OTREE_ADMIN_PASSWORD` = your password
-   - `OTREE_PRODUCTION` = `1`
-   - `OTREE_AUTH_LEVEL` = `STUDY`
-4. **Resources → Add-ons**: Heroku Postgres (Essential 0).
-5. **Deploy → Deploy Branch**.
-6. **Resources**: `web` dyno on (Basic).
+## Update the Heroku app
+1. Upload all files to the GitHub repository (replace the old ones; delete
+   `_static/spin/analysis.js` and `_static/spin/results_core.js` if they are still there).
+2. Heroku → **Deploy → Deploy Branch**.
+3. Create a **new** session (old sessions keep the old design).
 
 ## Running the experiment
-- Admin: open the app → log in (`admin` + your password).
-- **Rooms → Advanced Economic Theory class → create a session** (e.g. 40 participants).
+- Admin: log in (`admin` + your password).
+- **Rooms → Advanced Economic Theory class → create a session** (e.g. 12 participants).
 - Students open: `https://YOUR-APP.herokuapp.com/room/econ_class`
-- Results: **Sessions → your session → Report** (button "Show demo data" for a preview).
-- Raw data: **Data → spin_or_stay (custom_export)** → CSV, one row per choice.
-
-## Test locally
-```
-pip install otree
-otree devserver
-```
+- Results: **Sessions → your session → Report** ("Show demo data" for a preview).
+- Raw data: **Data → spin_or_stay (custom export)**, one row per choice.

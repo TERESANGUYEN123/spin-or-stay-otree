@@ -80,106 +80,111 @@
 
 </style>
 <div id="sos-data" hidden>{{ data_json }}</div>
+<div id="sos-demo" hidden>{{ demo_json }}</div>
 <p><b>{{ n_finished }}</b> finished · {{ n_started }} started · {{ n_slots }} participant slots in this session.
 Refresh this page to update. Full data: <b>Data</b> tab → <i>spin_or_stay</i> custom export (one row per choice).</p>
 <div class="viz-root">
 
     <header>
-      <h1>Spin or Stay <small>— does adding the same prize change your choice?</small></h1>
+      <h1>Spin or Stay <small>— does mixing the same prize into both wheels change the choice?</small></h1>
       <div class="controls"><button id="btnDemo">Show demo data</button></div>
     </header>
-    <p class="sub" id="statusLine"></p>
-    <div id="demoBanner" class="banner" style="display:none">⚠️ <b>Demo mode:</b> these are <b>simulated</b> players, for rehearsing your presentation. Do not present them as results.</div>
+    <div id="demoBanner" class="banner" style="display:none">⚠️ <b>Demo mode:</b> simulated players, for rehearsing. Not real results.</div>
     <div id="swapNote" class="banner" style="display:none;background:#eef4fd;border-color:#9cc3f0"></div>
     <div id="tiles" class="tiles"></div>
 
     <div class="part">The utility being measured</div>
-
     <div class="card">
       <h2>1 · How much is the <span class="midname">middle prize</span> worth?</h2>
-      <p class="sub">Players' switch points in the plain rounds = utility of the <span class="midname">middle prize</span> (nothing = 0, <span class="topname">top prize</span> = 1)</p>
       <div id="chartUtil"></div>
-      <div class="finding" id="find1"></div>
     </div>
 
-    <div class="part">Main test: Axiom 3</div>
-
+    <div class="part">Main test: mixing the same prize into both wheels</div>
     <div class="card">
-      <h2>2 · Does the switch point move when the same prize is mixed into both wheels?</h2>
-      <p class="sub">Average switch point per version (95% interval). Linear utility: every dot on the dashed line.</p>
+      <h2>2 · Does the switch point move?</h2>
+      <p class="sub">Average switch point per version, all α combined (95% interval). Linear utility: every dot on the dashed line.</p>
       <div id="chartMain"></div>
       <div class="tablewrap" id="statsTable" style="margin-top:14px"></div>
-      <div class="finding" id="find2"></div>
     </div>
 
     <div class="card">
       <h2>3 · How far did each player's switch point move?</h2>
-      <p class="sub">Each dot = one player's shift from their own plain switch point (anonymous). Shaded band = within one grid step (±10 points). Black line = average.</p>
+      <p class="sub">Each dot = one player (anonymous). Shaded = within ±10 points. Black line = average.</p>
       <div id="chartStrip"></div>
-      <div class="finding" id="find3"></div>
     </div>
 
     <div class="card">
-      <h2>4 · All choices: % choosing the risky wheel</h2>
-      <p class="sub">Left: share of choices for the risky wheel in each version. Right: difference from the plain rounds (blue = more spinning, red = less). Linear utility: right-hand map all grey.</p>
-      <div class="two" style="align-items:start">
-        <div id="heatAbs"></div>
+      <h2>4 · Switch point at every mixing amount</h2>
+      <p class="sub">Rows: α = share of the plain wheel kept. Columns: prize mixed into both wheels.</p>
+      <div class="grid2" style="align-items:start">
+        <div id="heatSw"></div>
         <div id="heatDiff"></div>
       </div>
-      <div class="finding" id="find4h"></div>
     </div>
 
     <div class="card">
-      <h2>5 · Where along the range?</h2>
-      <p class="sub">% choosing the risky wheel: mixed version (purple) vs plain (grey). Linear utility: lines overlap.</p>
-      <div id="chartDetail"></div>
-      <div class="finding" id="find4"></div>
+      <h2>5 · Shift from plain, by mixing amount</h2>
+      <p class="sub">Average shift (line) with 95% interval (band). Grey = within ±10 points. Linear utility: flat on 0.</p>
+      <div id="chartPanels"></div>
+    </div>
+
+    <div class="card">
+      <h2>6 · % choosing the risky wheel next to each player's switch point</h2>
+      <p class="sub">Red = further from the linear-utility prediction.</p>
+      <div class="grid2" style="align-items:start">
+        <div id="heatL"></div>
+        <div id="heatH"></div>
+      </div>
+    </div>
+
+    <div class="part">Certainty effect</div>
+    <div class="card">
+      <h2>7 · Does a sure prize get extra weight?</h2>
+      <p class="sub">Each line = one player (anonymous): switch point shift when the sure <span class="midname">middle prize</span> becomes a gamble vs when it stays sure. Linear utility: both on 0. Certainty effect: left lower than right (purple lines).</p>
+      <div class="two" style="grid-template-columns:1.4fr 1fr;align-items:start">
+        <div id="chartCert"></div>
+        <div id="certTable"></div>
+      </div>
     </div>
 
     <div class="part">Individual patterns</div>
-
     <div class="card">
-      <h2>6 · What pattern did each player show?</h2>
-      <p class="sub">Each dot = one player (anonymous). Position = how far their switch point moved with nothing (left–right) and with the <span class="midname">middle prize</span> (up–down) mixed in. Colour = their overall pattern across all three versions.</p>
-      <div class="two" style="grid-template-columns:1.25fr 1fr;align-items:start">
+      <h2>8 · Which players fit linear utility?</h2>
+      <p class="sub">Each dot = one player (anonymous). Green box = moved less than 10 points both ways. Purple area = certainty effect.</p>
+      <div class="two" style="grid-template-columns:1.3fr 1fr;align-items:start">
         <div id="chartQuad"></div>
         <div id="patternTable"></div>
       </div>
-      <div class="finding" id="find6"></div>
     </div>
 
     <div class="card">
-      <h2>7 · How well does each player's utility predict their other choices?</h2>
-      <p class="sub">Each player's switch point from the plain rounds, used to predict their choices elsewhere. If linear utility holds, the mixed versions are predicted as well as a repeat of the plain rounds.</p>
+      <h2>9 · Does one utility number predict the mixed choices?</h2>
+      <p class="sub">% of mixed answers predicted by each player's plain switch point</p>
       <div id="chartPredict"></div>
-      <div class="finding" id="find7p"></div>
     </div>
 
     <div class="part">How reliable are the measurements?</div>
-
     <div class="grid2">
       <div class="card">
-        <h2>8 · Is each player's utility stable?</h2>
-        <p class="sub">Plain switch point from the first half vs the second half of the game. Each dot = one player (anonymous). Diagonal = same both times.</p>
-        <div id="chartStable"></div>
-        <div class="finding" id="find7"></div>
+        <h2>10 · Is the switch point stable?</h2>
+        <p class="sub">Each dot = one player (anonymous). Diagonal = same switch point both times.</p>
+        <div id="chartStair"></div>
       </div>
       <div class="card">
-        <h2>9 · How consistent were answers?</h2>
-        <p class="sub">% same answer when a round was repeated</p>
-        <div id="chartConsVersion"></div>
-        <div id="chartConsDist" style="margin-top:10px"></div>
-        <div class="finding" id="find8"></div>
+        <h2>11 · Same answer when repeated</h2>
+        <p class="sub">By version</p>
+        <div id="chartRepsV"></div>
+        <p class="sub" style="margin-top:14px">By α</p>
+        <div id="chartRepsA"></div>
       </div>
     </div>
 
     <div class="card">
-      <h2>10 · Sanity checks</h2>
+      <h2>12 · Sanity checks</h2>
       <p class="sub">Rounds with one clearly better wheel</p>
       <div id="chartChecks"></div>
     </div>
-  
+
 </div>
 <div class="tip" id="tip"></div>
-<script src="{{ static 'spin/analysis.js' }}"></script>
-<script src="{{ static 'spin/results_core.js' }}"></script>
+<script src="{{ static 'spin/results.js' }}"></script>

@@ -1,10 +1,9 @@
 // Spin or Stay — game page (oTree). Each choice is sent to the server as it happens,
 // so a page refresh continues where the player left off.
-const $ = (id) => document.getElementById(id);
+const byId = (id) => document.getElementById(id);
 const NOTHING = { name: "Nothing", icon: "✖️" };
 const topP = () => js_vars.top;
 const midP = () => js_vars.mid;
-const state = { trials: js_vars.trials, i: js_vars.done || 0, shownAt: 0, locked: false };
 
 // ---------- wheel drawing (20 slices, grouped by prize) ----------
 function wheelSVG(w, opts = {}) {
@@ -34,10 +33,10 @@ function wheelSVG(w, opts = {}) {
   const groups = [["top", w.top], ["mid", w.mid], ["none", w.none]];
   let start = 0;
   for (const [g, cnt] of groups) {
-    if (cnt > 0) {
+    if (cnt >= 4) {
       const mid = -Math.PI / 2 + (start + cnt / 2) * step;
       const rr = cnt === 100 ? 0 : r * 0.6;
-      const size = cnt >= 15 ? 26 : 16;
+      const size = cnt >= 15 ? 26 : cnt >= 8 ? 18 : 13;
       const icon = g === "top" ? topP().icon : g === "mid" ? midP().icon : NOTHING.icon;
       icons += `<text x="${(cx + rr * Math.cos(mid)).toFixed(1)}" y="${(cy + rr * Math.sin(mid)).toFixed(1)}" font-size="${single ? 48 : size}" text-anchor="middle" dominant-baseline="central">${icon}</text>`;
     }
@@ -45,7 +44,7 @@ function wheelSVG(w, opts = {}) {
   }
   const inner = `<g>${paths}${icons}</g><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#1a1a2e" stroke-width="3"/>` +
     `<circle cx="${cx}" cy="${cy}" r="6" fill="#1a1a2e"/>`;
-  return `<svg viewBox="0 0 200 200" role="img" aria-label="${describe(w)}">${inner}</svg>`;
+  return `<svg viewBox="0 0 200 200" role="img" aria-label="${describe(w).replace(/"/g, "&quot;")}">${inner}</svg>`;
 }
 function describe(w) {
   const parts = [];
@@ -60,53 +59,54 @@ function legendHTML(w) {
 }
 
 
-// ---------- game ----------
+// ---------- game (the server picks each next question: adaptive design) ----------
+const game = { trial: js_vars.trial, done: js_vars.done || 0, total: js_vars.total, shownAt: 0, locked: false, pickedAt: 0, retry: null };
+
 function renderTrial() {
-  const t = state.trials[state.i];
-  $("roundLabel").textContent = `Round ${state.i + 1} / ${state.trials.length}`;
-  $("bar").style.width = `${(100 * state.i) / state.trials.length}%`;
+  const t = game.trial;
+  byId("roundLabel").textContent = `Round ${game.done + 1} / ${game.total}`;
+  byId("bar").style.width = `${(100 * game.done) / game.total}%`;
   for (const side of ["left", "right"]) {
-    const el = side === "left" ? $("cLeft") : $("cRight");
+    const el = side === "left" ? byId("cLeft") : byId("cRight");
     el.classList.remove("picked");
     el.innerHTML = wheelSVG(t[side]) + legendHTML(t[side]);
     el.onclick = () => choose(side);
   }
-  $("duel").classList.remove("sos-fade"); void $("duel").offsetWidth; $("duel").classList.add("sos-fade");
-  state.shownAt = performance.now();
-  state.locked = false;
+  byId("duel").classList.remove("sos-fade"); void byId("duel").offsetWidth; byId("duel").classList.add("sos-fade");
+  game.shownAt = performance.now();
+  game.locked = false;
 }
 
 function choose(side) {
-  if (state.locked) return;
-  state.locked = true;
-  const rt = Math.round(performance.now() - state.shownAt);
-  liveSend({ i: state.i, side: side, rt: rt });
-  (side === "left" ? $("cLeft") : $("cRight")).classList.add("picked");
-  setTimeout(() => {
-    state.i++;
-    if (state.i >= state.trials.length) return finish();
-    renderTrial();
-  }, 220);
+  if (game.locked || !game.trial) return;
+  game.locked = true;
+  const msg = { i: game.done, side: side, rt: Math.round(performance.now() - game.shownAt) };
+  game.pickedAt = performance.now();
+  (side === "left" ? byId("cLeft") : byId("cRight")).classList.add("picked");
+  liveSend(msg);
+  clearTimeout(game.retry);
+  game.retry = setTimeout(function again() { if (game.locked) { liveSend(msg); game.retry = setTimeout(again, 3000); } }, 3000);
 }
 
-let serverCount = js_vars.done || 0;
-function liveRecv(data) { serverCount = data.n; }
+function liveRecv(data) {
+  if (data.n <= game.done && game.trial) return; // nothing new
+  clearTimeout(game.retry);
+  game.done = data.n;
+  game.trial = data.trial;
+  const wait = Math.max(0, 220 - (performance.now() - game.pickedAt));
+  setTimeout(() => (game.trial ? renderTrial() : finish()), wait);
+}
 
 function finish() {
-  $("s-game").classList.add("hidden");
-  $("s-saving").classList.remove("hidden");
-  // wait until the server has every choice, then move on
-  const t0 = Date.now();
-  (function check() {
-    if (serverCount >= state.trials.length || Date.now() - t0 > 8000) document.getElementById("form").submit();
-    else setTimeout(check, 200);
-  })();
+  byId("s-game").classList.add("hidden");
+  byId("s-saving").classList.remove("hidden");
+  document.getElementById("form").submit();
 }
 
 document.addEventListener("keydown", (e) => {
-  if ($("s-game").classList.contains("hidden")) return;
+  if (byId("s-game").classList.contains("hidden")) return;
   if (e.key === "ArrowLeft") { e.preventDefault(); choose("left"); }
   if (e.key === "ArrowRight") { e.preventDefault(); choose("right"); }
 });
 
-if (state.i >= state.trials.length) finish(); else renderTrial();
+if (!game.trial) finish(); else renderTrial();
